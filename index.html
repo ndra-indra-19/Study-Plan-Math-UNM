@@ -3,64 +3,165 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rencana Kuliah - Aplikasi Mahasiswa</title>
+    <title>StudyLegend - Aplikasi Mahasiswa</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        primary: '#3B82F6',
-                        secondary: '#1E40AF',
-                        accent: '#60A5FA'
+                        primary: '#2563EB',
+                        secondary: '#059669',
+                        accent: '#10B981',
+                        danger: '#EF4444',
+                        warning: '#F59E0B',
+                        neutral: '#6B7280'
                     }
                 }
             }
         }
     </script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.9) 0%, rgba(5, 150, 105, 0.8) 50%, rgba(239, 68, 68, 0.7) 100%),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="ocean" cx="50%" cy="50%"><stop offset="0%" style="stop-color:%23001122;stop-opacity:1" /><stop offset="100%" style="stop-color:%23003366;stop-opacity:1" /></radialGradient></defs><rect width="1200" height="800" fill="url(%23ocean)"/><g opacity="0.8"><circle cx="200" cy="150" r="3" fill="%2300CCFF"><animate attributeName="opacity" values="0;1;0" dur="3s" repeatCount="indefinite"/></circle><circle cx="800" cy="200" r="2" fill="%2300FFCC"><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/></circle><circle cx="400" cy="300" r="4" fill="%23CCFFFF"><animate attributeName="opacity" values="0;1;0" dur="4s" repeatCount="indefinite"/></circle><circle cx="1000" cy="400" r="3" fill="%2300CCFF"><animate attributeName="opacity" values="0;1;0" dur="2.5s" repeatCount="indefinite"/></circle></g><g opacity="0.6"><path d="M0,400 Q300,350 600,400 T1200,400 L1200,800 L0,800 Z" fill="%23004488"/><path d="M0,500 Q400,450 800,500 T1200,500 L1200,800 L0,800 Z" fill="%23002244"/></g><g opacity="0.9"><ellipse cx="600" cy="300" rx="150" ry="200" fill="%23001133" opacity="0.7"/><path d="M500,200 Q600,150 700,200 Q650,250 600,300 Q550,250 500,200" fill="%2300AADD" opacity="0.8"/><circle cx="580" cy="220" r="8" fill="%2300CCFF"/><circle cx="620" cy="220" r="8" fill="%2300CCFF"/><path d="M570,240 Q600,260 630,240" stroke="%2300CCFF" stroke-width="3" fill="none"/></g></svg>');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .card-shadow { 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); 
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .alarm-notification {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
     </style>
 </head>
-<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+<body class="hero-bg min-h-screen">
+    <!-- Audio for alarm -->
+    <audio id="alarm-audio" preload="auto">
+        <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.wav" type="audio/wav">
+        <!-- Fallback: Using a bell sound as Alan Walker's Alone requires copyright permission -->
+    </audio>
+
+    <!-- Alarm Notification -->
+    <div id="alarm-notification" class="fixed top-4 right-4 z-50 hidden">
+        <div class="bg-gradient-to-r from-red-500 to-pink-500 text-white p-6 rounded-2xl shadow-2xl alarm-notification max-w-sm">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                    <span class="text-2xl">🔔</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg">Alarm Kuliah!</h3>
+                    <p class="text-sm opacity-90" id="alarm-message">Kuliah dimulai dalam 10 menit</p>
+                </div>
+            </div>
+            <button onclick="dismissAlarm()" class="mt-3 w-full bg-white/20 hover:bg-white/30 py-2 rounded-lg transition-all duration-300">
+                Tutup Alarm
+            </button>
+        </div>
+    </div>
+
     <!-- Header -->
-    <header class="bg-white shadow-lg border-b-4 border-primary">
+    <header class="glass-effect shadow-2xl border-b border-white/20 sticky top-0 z-40">
         <div class="container mx-auto px-6 py-4">
             <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-                        <span class="text-white font-bold text-lg">📚</span>
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-primary via-secondary to-danger rounded-2xl flex items-center justify-center shadow-lg floating">
+                        <span class="text-white font-bold text-2xl">⚡</span>
                     </div>
-                    <h1 class="text-2xl font-bold text-gray-800">StudyPlan</h1>
+                    <div>
+                        <h1 class="text-3xl font-bold bg-gradient-to-r from-primary via-secondary to-danger bg-clip-text text-transparent">StudyLegend</h1>
+                        <p class="text-sm text-neutral font-medium">Powered by Kadita's Ocean Magic</p>
+                    </div>
                 </div>
-                <p class="text-gray-600 font-medium">Aplikasi Mahasiswa</p>
+                <div class="hidden md:flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 bg-gradient-to-r from-secondary to-accent rounded-full px-4 py-2 shadow-lg">
+                        <div class="w-3 h-3 bg-white rounded-full animate-pulse"></div>
+                        <span class="text-white font-semibold text-sm">Ocean Mode Active</span>
+                    </div>
+                    <div id="current-time" class="text-lg font-bold text-gray-700"></div>
+                </div>
             </div>
         </div>
     </header>
 
     <div class="container mx-auto px-6 py-8">
+        <!-- Hero Section -->
+        <div class="glass-effect rounded-3xl card-shadow mb-8 p-8 text-center border border-white/20">
+            <div class="flex items-center justify-center space-x-4 mb-4">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-cyan-400 rounded-2xl flex items-center justify-center shadow-xl floating">
+                    <span class="text-3xl">🌊</span>
+                </div>
+                <div>
+                    <h2 class="text-4xl font-bold bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-500 bg-clip-text text-transparent">
+                        Selamat Datang, Legends!
+                    </h2>
+                    <p class="text-lg text-gray-600 mt-2">Kelola jadwal kuliah dengan kekuatan Kadita, Ratu Lautan</p>
+                </div>
+            </div>
+        </div>
+
         <!-- Navigation Tabs -->
-        <div class="bg-white rounded-xl shadow-lg mb-8 overflow-hidden">
-            <div class="flex border-b border-gray-200">
-                <button onclick="showTab('roster')" id="roster-tab" class="flex-1 py-4 px-6 text-center font-semibold text-primary border-b-2 border-primary bg-blue-50">
-                    📅 Roster Mata Kuliah
+        <div class="glass-effect rounded-3xl card-shadow mb-8 overflow-hidden border border-white/20">
+            <div class="flex">
+                <button onclick="showTab('roster')" id="roster-tab" class="flex-1 py-6 px-6 text-center font-bold text-white bg-gradient-to-r from-primary to-blue-600 relative overflow-hidden group">
+                    <div class="flex items-center justify-center space-x-3">
+                        <span class="text-2xl">📅</span>
+                        <span class="text-lg">Roster Kuliah</span>
+                    </div>
                 </button>
-                <button onclick="showTab('todo')" id="todo-tab" class="flex-1 py-4 px-6 text-center font-semibold text-gray-600 hover:text-primary hover:bg-blue-50 transition-colors">
-                    ✅ To Do List
+                <button onclick="showTab('todo')" id="todo-tab" class="flex-1 py-6 px-6 text-center font-bold text-neutral hover:text-secondary hover:bg-green-50/50 transition-all duration-300">
+                    <div class="flex items-center justify-center space-x-3">
+                        <span class="text-2xl">✅</span>
+                        <span class="text-lg">To Do List</span>
+                    </div>
                 </button>
-                <button onclick="showTab('summary')" id="summary-tab" class="flex-1 py-4 px-6 text-center font-semibold text-gray-600 hover:text-primary hover:bg-blue-50 transition-colors">
-                    📋 Rangkuman Tugas
+                <button onclick="showTab('summary')" id="summary-tab" class="flex-1 py-6 px-6 text-center font-bold text-neutral hover:text-danger hover:bg-red-50/50 transition-all duration-300">
+                    <div class="flex items-center justify-center space-x-3">
+                        <span class="text-2xl">📋</span>
+                        <span class="text-lg">Tugas Harian</span>
+                    </div>
                 </button>
             </div>
         </div>
 
         <!-- Roster Mata Kuliah Tab -->
         <div id="roster-content" class="tab-content">
-            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
-                <h2 class="text-xl font-bold text-gray-800 mb-4">Tambah Mata Kuliah Baru</h2>
-                <form id="course-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <select id="course-day" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+            <div class="glass-effect rounded-3xl card-shadow p-8 mb-8 border border-white/20">
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="w-12 h-12 bg-gradient-to-br from-primary to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                        <span class="text-white font-bold text-xl">+</span>
+                    </div>
+                    <h2 class="text-3xl font-bold bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">Tambah Mata Kuliah Baru</h2>
+                </div>
+                <form id="course-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                    <select id="course-day" class="px-6 py-4 border-2 border-blue-200 rounded-2xl focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all duration-300 bg-white/90 font-semibold">
                         <option value="">Pilih Hari</option>
                         <option value="Senin">Senin</option>
                         <option value="Selasa">Selasa</option>
@@ -68,66 +169,87 @@
                         <option value="Kamis">Kamis</option>
                         <option value="Jumat">Jumat</option>
                     </select>
-                    <input type="text" id="course-name" placeholder="Nama Mata Kuliah" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
-                    <input type="text" id="course-lecturer" placeholder="Nama Dosen" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
-                    <input type="time" id="course-time" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
-                    <button type="submit" class="md:col-span-4 bg-primary hover:bg-secondary text-white font-semibold py-3 px-6 rounded-lg transition-colors">
-                        Tambah Mata Kuliah
+                    <input type="text" id="course-name" placeholder="Nama Mata Kuliah" class="px-6 py-4 border-2 border-blue-200 rounded-2xl focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all duration-300 bg-white/90 font-semibold">
+                    <input type="text" id="course-lecturer" placeholder="Nama Dosen" class="px-6 py-4 border-2 border-blue-200 rounded-2xl focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all duration-300 bg-white/90 font-semibold">
+                    <input type="time" id="course-time" class="px-6 py-4 border-2 border-blue-200 rounded-2xl focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all duration-300 bg-white/90 font-semibold">
+                    <button type="submit" class="bg-gradient-to-r from-primary to-blue-600 hover:from-blue-600 hover:to-primary text-white font-bold py-4 px-8 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl">
+                        ⚡ Tambah Kuliah
                     </button>
                 </form>
             </div>
 
             <!-- Schedule Display -->
-            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-                <div class="bg-white rounded-xl shadow-lg p-4" data-day="Senin">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-blue-100 py-2 rounded-lg">Senin</h3>
-                    <div id="senin-courses" class="space-y-2"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20" data-day="Senin">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-blue-500 to-blue-600 py-4 rounded-2xl shadow-lg">🌊 Senin</h3>
+                    <div id="senin-courses" class="space-y-4"></div>
                 </div>
-                <div class="bg-white rounded-xl shadow-lg p-4" data-day="Selasa">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-blue-100 py-2 rounded-lg">Selasa</h3>
-                    <div id="selasa-courses" class="space-y-2"></div>
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20" data-day="Selasa">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-indigo-500 to-indigo-600 py-4 rounded-2xl shadow-lg">⚡ Selasa</h3>
+                    <div id="selasa-courses" class="space-y-4"></div>
                 </div>
-                <div class="bg-white rounded-xl shadow-lg p-4" data-day="Rabu">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-blue-100 py-2 rounded-lg">Rabu</h3>
-                    <div id="rabu-courses" class="space-y-2"></div>
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20" data-day="Rabu">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-purple-500 to-purple-600 py-4 rounded-2xl shadow-lg">🔮 Rabu</h3>
+                    <div id="rabu-courses" class="space-y-4"></div>
                 </div>
-                <div class="bg-white rounded-xl shadow-lg p-4" data-day="Kamis">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-blue-100 py-2 rounded-lg">Kamis</h3>
-                    <div id="kamis-courses" class="space-y-2"></div>
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20" data-day="Kamis">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-pink-500 to-pink-600 py-4 rounded-2xl shadow-lg">💫 Kamis</h3>
+                    <div id="kamis-courses" class="space-y-4"></div>
                 </div>
-                <div class="bg-white rounded-xl shadow-lg p-4" data-day="Jumat">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-blue-100 py-2 rounded-lg">Jumat</h3>
-                    <div id="jumat-courses" class="space-y-2"></div>
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20" data-day="Jumat">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-secondary to-accent py-4 rounded-2xl shadow-lg">🌟 Jumat</h3>
+                    <div id="jumat-courses" class="space-y-4"></div>
                 </div>
             </div>
         </div>
 
         <!-- To Do List Tab -->
         <div id="todo-content" class="tab-content hidden">
-            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
-                <h2 class="text-xl font-bold text-gray-800 mb-4">Tambah Tugas Baru</h2>
-                <form id="todo-form" class="flex gap-4">
-                    <input type="text" id="todo-input" placeholder="Masukkan tugas baru..." class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
-                    <button type="submit" class="bg-primary hover:bg-secondary text-white font-semibold py-3 px-6 rounded-lg transition-colors">
-                        Tambah Tugas
+            <div class="glass-effect rounded-3xl card-shadow p-8 mb-8 border border-white/20">
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="w-12 h-12 bg-gradient-to-br from-secondary to-accent rounded-xl flex items-center justify-center shadow-lg">
+                        <span class="text-white font-bold text-xl">+</span>
+                    </div>
+                    <h2 class="text-3xl font-bold bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent">Tambah Tugas Baru</h2>
+                </div>
+                <form id="todo-form" class="flex gap-6">
+                    <input type="text" id="todo-input" placeholder="Masukkan tugas baru..." class="flex-1 px-6 py-4 border-2 border-green-200 rounded-2xl focus:ring-4 focus:ring-secondary/20 focus:border-secondary transition-all duration-300 bg-white/90 font-semibold">
+                    <button type="submit" class="bg-gradient-to-r from-secondary to-accent hover:from-accent hover:to-secondary text-white font-bold py-4 px-8 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl">
+                        🌊 Tambah Tugas
                     </button>
                 </form>
             </div>
 
-            <div class="bg-white rounded-xl shadow-lg p-6">
-                <h2 class="text-xl font-bold text-gray-800 mb-4">Daftar Tugas</h2>
-                <div id="todo-list" class="space-y-3">
-                    <p class="text-gray-500 text-center py-8">Belum ada tugas. Tambahkan tugas pertama Anda!</p>
+            <div class="glass-effect rounded-3xl card-shadow p-8 border border-white/20">
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="w-12 h-12 bg-gradient-to-br from-gray-500 to-gray-600 rounded-xl flex items-center justify-center shadow-lg">
+                        <span class="text-white font-bold text-xl">📝</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-800">Daftar Tugas Legend</h2>
+                </div>
+                <div id="todo-list" class="space-y-4">
+                    <div class="text-center py-16">
+                        <div class="w-24 h-24 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                            <span class="text-4xl">🌊</span>
+                        </div>
+                        <p class="text-gray-500 text-xl font-semibold">Belum ada tugas</p>
+                        <p class="text-gray-400 text-lg">Mulai petualangan belajar Anda!</p>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Summary Tab -->
         <div id="summary-content" class="tab-content hidden">
-            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
-                <h2 class="text-xl font-bold text-gray-800 mb-4">Tambah Tugas per Hari</h2>
-                <form id="daily-task-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <select id="task-day" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+            <div class="glass-effect rounded-3xl card-shadow p-8 mb-8 border border-white/20">
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="w-12 h-12 bg-gradient-to-br from-danger to-red-600 rounded-xl flex items-center justify-center shadow-lg">
+                        <span class="text-white font-bold text-xl">+</span>
+                    </div>
+                    <h2 class="text-3xl font-bold bg-gradient-to-r from-danger to-red-600 bg-clip-text text-transparent">Tambah Tugas per Hari</h2>
+                </div>
+                <form id="daily-task-form" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <select id="task-day" class="px-6 py-4 border-2 border-red-200 rounded-2xl focus:ring-4 focus:ring-danger/20 focus:border-danger transition-all duration-300 bg-white/90 font-semibold">
                         <option value="">Pilih Hari</option>
                         <option value="Senin">Senin</option>
                         <option value="Selasa">Selasa</option>
@@ -135,43 +257,43 @@
                         <option value="Kamis">Kamis</option>
                         <option value="Jumat">Jumat</option>
                     </select>
-                    <input type="text" id="daily-task-input" placeholder="Tugas untuk hari ini..." class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
-                    <button type="submit" class="bg-primary hover:bg-secondary text-white font-semibold py-3 px-6 rounded-lg transition-colors">
-                        Tambah Tugas Harian
+                    <input type="text" id="daily-task-input" placeholder="Tugas untuk hari ini..." class="px-6 py-4 border-2 border-red-200 rounded-2xl focus:ring-4 focus:ring-danger/20 focus:border-danger transition-all duration-300 bg-white/90 font-semibold">
+                    <button type="submit" class="bg-gradient-to-r from-danger to-red-600 hover:from-red-600 hover:to-danger text-white font-bold py-4 px-8 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl">
+                        🔥 Tambah Tugas Harian
                     </button>
                 </form>
             </div>
 
             <!-- Daily Tasks Display -->
-            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-                <div class="bg-white rounded-xl shadow-lg p-4">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-green-100 py-2 rounded-lg">Senin</h3>
-                    <div id="senin-tasks" class="space-y-2">
-                        <p class="text-gray-400 text-sm text-center">Belum ada tugas</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-secondary to-accent py-4 rounded-2xl shadow-lg">🌊 Senin</h3>
+                    <div id="senin-tasks" class="space-y-4">
+                        <p class="text-gray-400 text-center py-6 font-medium">Belum ada tugas</p>
                     </div>
                 </div>
-                <div class="bg-white rounded-xl shadow-lg p-4">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-green-100 py-2 rounded-lg">Selasa</h3>
-                    <div id="selasa-tasks" class="space-y-2">
-                        <p class="text-gray-400 text-sm text-center">Belum ada tugas</p>
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-secondary to-accent py-4 rounded-2xl shadow-lg">⚡ Selasa</h3>
+                    <div id="selasa-tasks" class="space-y-4">
+                        <p class="text-gray-400 text-center py-6 font-medium">Belum ada tugas</p>
                     </div>
                 </div>
-                <div class="bg-white rounded-xl shadow-lg p-4">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-green-100 py-2 rounded-lg">Rabu</h3>
-                    <div id="rabu-tasks" class="space-y-2">
-                        <p class="text-gray-400 text-sm text-center">Belum ada tugas</p>
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-secondary to-accent py-4 rounded-2xl shadow-lg">🔮 Rabu</h3>
+                    <div id="rabu-tasks" class="space-y-4">
+                        <p class="text-gray-400 text-center py-6 font-medium">Belum ada tugas</p>
                     </div>
                 </div>
-                <div class="bg-white rounded-xl shadow-lg p-4">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-green-100 py-2 rounded-lg">Kamis</h3>
-                    <div id="kamis-tasks" class="space-y-2">
-                        <p class="text-gray-400 text-sm text-center">Belum ada tugas</p>
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-secondary to-accent py-4 rounded-2xl shadow-lg">💫 Kamis</h3>
+                    <div id="kamis-tasks" class="space-y-4">
+                        <p class="text-gray-400 text-center py-6 font-medium">Belum ada tugas</p>
                     </div>
                 </div>
-                <div class="bg-white rounded-xl shadow-lg p-4">
-                    <h3 class="font-bold text-lg text-gray-800 mb-3 text-center bg-green-100 py-2 rounded-lg">Jumat</h3>
-                    <div id="jumat-tasks" class="space-y-2">
-                        <p class="text-gray-400 text-sm text-center">Belum ada tugas</p>
+                <div class="glass-effect rounded-3xl card-shadow p-6 border border-white/20">
+                    <h3 class="font-bold text-xl text-white mb-4 text-center bg-gradient-to-r from-secondary to-accent py-4 rounded-2xl shadow-lg">🌟 Jumat</h3>
+                    <div id="jumat-tasks" class="space-y-4">
+                        <p class="text-gray-400 text-center py-6 font-medium">Belum ada tugas</p>
                     </div>
                 </div>
             </div>
@@ -183,6 +305,67 @@
         let courses = JSON.parse(localStorage.getItem('courses')) || [];
         let todos = JSON.parse(localStorage.getItem('todos')) || [];
         let dailyTasks = JSON.parse(localStorage.getItem('dailyTasks')) || {};
+        let alarmTimeouts = [];
+
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const timeElement = document.getElementById('current-time');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+
+        // Check for upcoming classes and set alarms
+        function checkAlarms() {
+            const now = new Date();
+            const currentDay = now.toLocaleDateString('id-ID', { weekday: 'long' });
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+
+            courses.forEach(course => {
+                if (course.day === currentDay) {
+                    const [hours, minutes] = course.time.split(':').map(Number);
+                    const courseTime = hours * 60 + minutes;
+                    const timeDiff = courseTime - currentTime;
+
+                    // Set alarm 10 minutes before class
+                    if (timeDiff === 10) {
+                        showAlarm(course);
+                    }
+                }
+            });
+        }
+
+        function showAlarm(course) {
+            const notification = document.getElementById('alarm-notification');
+            const message = document.getElementById('alarm-message');
+            const audio = document.getElementById('alarm-audio');
+            
+            message.textContent = `${course.name} dimulai dalam 10 menit!`;
+            notification.classList.remove('hidden');
+            
+            // Play alarm sound
+            audio.play().catch(e => console.log('Audio play failed:', e));
+            
+            // Auto dismiss after 30 seconds
+            setTimeout(() => {
+                dismissAlarm();
+            }, 30000);
+        }
+
+        function dismissAlarm() {
+            const notification = document.getElementById('alarm-notification');
+            const audio = document.getElementById('alarm-audio');
+            
+            notification.classList.add('hidden');
+            audio.pause();
+            audio.currentTime = 0;
+        }
 
         // Tab functionality
         function showTab(tabName) {
@@ -193,8 +376,16 @@
             
             // Remove active state from all tabs
             document.querySelectorAll('[id$="-tab"]').forEach(tab => {
-                tab.classList.remove('text-primary', 'border-b-2', 'border-primary', 'bg-blue-50');
-                tab.classList.add('text-gray-600');
+                tab.classList.remove('text-white', 'bg-gradient-to-r', 'from-primary', 'to-blue-600');
+                tab.classList.add('text-neutral');
+                
+                if (tabName === 'todo') {
+                    tab.classList.add('hover:text-secondary', 'hover:bg-green-50/50');
+                } else if (tabName === 'summary') {
+                    tab.classList.add('hover:text-danger', 'hover:bg-red-50/50');
+                } else {
+                    tab.classList.add('hover:text-primary', 'hover:bg-blue-50/50');
+                }
             });
             
             // Show selected tab content
@@ -202,8 +393,15 @@
             
             // Add active state to selected tab
             const activeTab = document.getElementById(tabName + '-tab');
-            activeTab.classList.add('text-primary', 'border-b-2', 'border-primary', 'bg-blue-50');
-            activeTab.classList.remove('text-gray-600');
+            activeTab.classList.remove('text-neutral', 'hover:text-primary', 'hover:text-secondary', 'hover:text-danger', 'hover:bg-blue-50/50', 'hover:bg-green-50/50', 'hover:bg-red-50/50');
+            
+            if (tabName === 'todo') {
+                activeTab.classList.add('text-white', 'bg-gradient-to-r', 'from-secondary', 'to-accent');
+            } else if (tabName === 'summary') {
+                activeTab.classList.add('text-white', 'bg-gradient-to-r', 'from-danger', 'to-red-600');
+            } else {
+                activeTab.classList.add('text-white', 'bg-gradient-to-r', 'from-primary', 'to-blue-600');
+            }
         }
 
         // Course management
@@ -240,19 +438,19 @@
                 const dayCourses = courses.filter(course => course.day.toLowerCase() === day);
                 
                 if (dayCourses.length === 0) {
-                    container.innerHTML = '<p class="text-gray-400 text-sm text-center">Belum ada mata kuliah</p>';
+                    container.innerHTML = '<p class="text-gray-400 text-center py-6 font-medium">Belum ada mata kuliah</p>';
                 } else {
                     container.innerHTML = dayCourses
                         .sort((a, b) => a.time.localeCompare(b.time))
                         .map(course => `
-                            <div class="bg-blue-50 p-3 rounded-lg border-l-4 border-primary">
+                            <div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-5 rounded-2xl border-l-4 border-primary shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
                                 <div class="flex justify-between items-start">
                                     <div class="flex-1">
-                                        <h4 class="font-semibold text-gray-800">${course.name}</h4>
-                                        <p class="text-sm text-gray-600">Dosen: ${course.lecturer}</p>
-                                        <p class="text-sm text-primary font-medium">${course.time}</p>
+                                        <h4 class="font-bold text-gray-800 mb-2 text-lg">${course.name}</h4>
+                                        <p class="text-gray-600 mb-1 font-medium">👨‍🏫 ${course.lecturer}</p>
+                                        <p class="text-primary font-bold text-lg">🕐 ${course.time}</p>
                                     </div>
-                                    <button onclick="deleteCourse(${course.id})" class="text-red-500 hover:text-red-700 ml-2">
+                                    <button onclick="deleteCourse(${course.id})" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-3 rounded-xl transition-all duration-300 transform hover:scale-110">
                                         🗑️
                                     </button>
                                 </div>
@@ -293,15 +491,23 @@
             const container = document.getElementById('todo-list');
             
             if (todos.length === 0) {
-                container.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada tugas. Tambahkan tugas pertama Anda!</p>';
+                container.innerHTML = `
+                    <div class="text-center py-16">
+                        <div class="w-24 h-24 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                            <span class="text-4xl">🌊</span>
+                        </div>
+                        <p class="text-gray-500 text-xl font-semibold">Belum ada tugas</p>
+                        <p class="text-gray-400 text-lg">Mulai petualangan belajar Anda!</p>
+                    </div>
+                `;
             } else {
                 container.innerHTML = todos.map(todo => `
-                    <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg border ${todo.completed ? 'opacity-60' : ''}">
+                    <div class="flex items-center gap-6 p-6 bg-gradient-to-r from-gray-50 to-blue-50 rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 ${todo.completed ? 'opacity-60' : ''}">
                         <input type="checkbox" ${todo.completed ? 'checked' : ''} 
                                onchange="toggleTodo(${todo.id})" 
-                               class="w-5 h-5 text-primary rounded focus:ring-primary">
-                        <span class="flex-1 ${todo.completed ? 'line-through text-gray-500' : 'text-gray-800'}">${todo.text}</span>
-                        <button onclick="deleteTodo(${todo.id})" class="text-red-500 hover:text-red-700">
+                               class="w-7 h-7 text-secondary rounded-xl focus:ring-secondary border-2 border-gray-300">
+                        <span class="flex-1 ${todo.completed ? 'line-through text-gray-500' : 'text-gray-800 font-semibold text-lg'}">${todo.text}</span>
+                        <button onclick="deleteTodo(${todo.id})" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-3 rounded-xl transition-all duration-300 transform hover:scale-110">
                             🗑️
                         </button>
                     </div>
@@ -356,13 +562,13 @@
                 const tasks = dailyTasks[day] || [];
                 
                 if (tasks.length === 0) {
-                    container.innerHTML = '<p class="text-gray-400 text-sm text-center">Belum ada tugas</p>';
+                    container.innerHTML = '<p class="text-gray-400 text-center py-6 font-medium">Belum ada tugas</p>';
                 } else {
                     container.innerHTML = tasks.map(task => `
-                        <div class="bg-green-50 p-3 rounded-lg border-l-4 border-green-400">
+                        <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-5 rounded-2xl border-l-4 border-secondary shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
                             <div class="flex justify-between items-center">
-                                <span class="text-gray-800 text-sm">${task.text}</span>
-                                <button onclick="deleteDailyTask('${day}', ${task.id})" class="text-red-500 hover:text-red-700 ml-2">
+                                <span class="text-gray-800 font-semibold flex-1">${task.text}</span>
+                                <button onclick="deleteDailyTask('${day}', ${task.id})" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-3 rounded-xl transition-all duration-300 transform hover:scale-110 ml-3">
                                     🗑️
                                 </button>
                             </div>
@@ -388,7 +594,14 @@
             renderCourses();
             renderTodos();
             renderDailyTasks();
+            updateTime();
+            
+            // Update time every second
+            setInterval(updateTime, 1000);
+            
+            // Check for alarms every minute
+            setInterval(checkAlarms, 60000);
         });
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9815d83132fd91ba',t:'MTc1ODI1MDk0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98160c21d5dece46',t:'MTc1ODI1MzA3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
